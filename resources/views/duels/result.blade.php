@@ -157,6 +157,8 @@
                 @if ($duel->status === \App\Models\Duel::STATUS_BATTLE || Route::has('duels.draft'))
                     <x-button :href="route('duels.show', $duel)">Lanjutkan duel</x-button>
                 @endif
+            @elseif ($lobby)
+                <x-button :href="route('rooms.show', $lobby)">Kembali ke room</x-button>
             @elseif ($canRematch)
                 {{-- Tantang ulang dengan room yang sama --}}
                 <form method="POST" action="{{ route('challenges.store') }}">

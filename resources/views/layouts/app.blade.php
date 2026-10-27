@@ -57,10 +57,11 @@
                 \App\Models\User::ROLE_ASDOS => [
                     ['admin.courses.index', 'Mata Kuliah', 'admin.courses.*|admin.materials.*'],
                     ['admin.questions.index', 'Bank Soal', 'admin.questions.*'],
+                    ['admin.rooms.index', 'Room', 'admin.rooms.*'],
                 ],
                 default => [
                     ['dashboard', 'Dashboard', 'dashboard'],
-                    ['challenges.index', 'Tantangan', 'challenges.*'],
+                    ['challenges.index', 'Tantangan', 'challenges.*|rooms.*'],
                     ['duels.index', 'Riwayat', 'duels.*'],
                 ],
             };

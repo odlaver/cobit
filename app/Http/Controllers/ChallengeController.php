@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesRoomSettings;
 use App\Models\Challenge;
 use App\Models\Course;
 use App\Models\Duel;
@@ -18,6 +19,8 @@ use Illuminate\View\View;
 
 class ChallengeController extends Controller
 {
+    use HandlesRoomSettings;
+
     private const TOAST_WINDOW_MINUTES = 2;
     private const TOAST_FRESH_SECONDS = 20;
 
@@ -132,16 +135,8 @@ class ChallengeController extends Controller
         $from = Duel::query()->with('challenge')->find($request->integer('from'));
         $previous = $from?->hasPlayer($user) ? $from->challenge : null;
 
-        $courses = Course::query()->eligible()->orderBy('semester')->orderBy('name')->get(['id', 'code', 'name', 'semester']);
-        $selected = old('course_ids', $previous?->course_ids ?? []);
-
-        return view('challenges.room', [
+        return view('challenges.room', $this->roomForm($previous?->course_ids ?? [], $previous?->roundCount()) + [
             'opponent' => $opponent,
-            'courses' => $courses,
-            'canRandom' => $courses->count() >= DraftService::POOL_SIZE,
-            'mode' => old('mode', $selected === [] && $courses->count() >= DraftService::POOL_SIZE ? 'acak' : 'pilih'),
-            'selected' => array_map('intval', $selected),
-            'rounds' => (int) old('rounds', $previous?->roundCount() ?? Duel::DEFAULT_ROUNDS),
             'busy' => in_array($opponent->id, $this->busyUserIds(), true),
             'pending' => in_array($opponent->id, $this->pendingPartnerIds($user->id), true),
         ]);
@@ -157,26 +152,16 @@ class ChallengeController extends Controller
                 'integer',
                 Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', User::ROLE_MAHASISWA)),
             ],
-            'mode' => ['nullable', Rule::in(['acak', 'pilih'])],
-            'course_ids' => ['exclude_unless:mode,pilih', 'required', 'array', 'min:1', 'max:'.DraftService::POOL_SIZE],
-            'course_ids.*' => ['integer', 'distinct'],
-            'rounds' => ['nullable', 'integer', Rule::in(Challenge::ROUND_OPTIONS)],
-        ], [
-            'course_ids.required' => 'Pilih minimal 1 matkul untuk room ini.',
-            'course_ids.min' => 'Pilih minimal 1 matkul untuk room ini.',
-            'course_ids.max' => 'Room berisi maksimal '.DraftService::POOL_SIZE.' matkul.',
-        ]);
+        ] + $this->roomRules(), $this->roomMessages());
 
         $opponentId = (int) $data['opponent_id'];
-        $courseIds = isset($data['course_ids'])
-            ? collect($data['course_ids'])->map(fn ($id) => (int) $id)->unique()->sort()->values()->all()
-            : null;
+        $courseIds = $this->roomCourseIds($data);
 
         if ($opponentId === (int) $user->id) {
             return back()->with('error', 'Kamu tidak bisa menantang diri sendiri.');
         }
 
-        if ($courseIds && Course::query()->eligible()->whereIn('id', $courseIds)->count() !== count($courseIds)) {
+        if ($courseIds && ! $this->roomCoursesReady($courseIds)) {
             return back()->withInput()->with('error', 'Ada matkul yang belum siap duel. Pilih matkul yang punya minimal '.DraftService::MIN_QUESTIONS.' soal aktif.');
         }
 

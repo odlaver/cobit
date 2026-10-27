@@ -9,6 +9,7 @@
             <p class="mt-1 text-sm text-navy-600">Ringkasan kurikulum, pool turnamen, dan manajemen bank soal</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <x-button :href="route('admin.rooms.index')" variant="secondary">Room kelas</x-button>
             <x-button :href="route('admin.courses.create')" variant="primary"><x-icon name="plus" /> Tambah Mata Kuliah</x-button>
         </div>
     </div>

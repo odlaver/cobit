@@ -37,6 +37,17 @@ class Duel extends Model
         return $this->belongsTo(Challenge::class);
     }
 
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    // Pengaturan matkul dan ronde duel ini
+    public function settings(): Challenge|Room|null
+    {
+        return $this->challenge ?? $this->room;
+    }
+
     public function player1(): BelongsTo
     {
         return $this->belongsTo(User::class, 'player1_id');

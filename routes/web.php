@@ -9,10 +9,12 @@ use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoomController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +64,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/duels/{duel}/draft', [DraftController::class, 'show'])->name('duels.draft');
         Route::post('/duels/{duel}/draft', [DraftController::class, 'store'])->name('duels.draft.store');
         Route::get('/duels/{duel}/state', [DraftController::class, 'state'])->name('duels.state')->middleware('keep.flash');
+        Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
+        Route::post('/rooms/join', [RoomController::class, 'join'])->name('rooms.join')->middleware('throttle:20,1');
+        Route::get('/rooms/{room:code}', [RoomController::class, 'show'])->name('rooms.show');
+        Route::post('/rooms/{room:code}/leave', [RoomController::class, 'leave'])->name('rooms.leave');
+
         Route::get('/duels', [DuelController::class, 'index'])->name('duels.index');
         Route::get('/duels/{duel}', [DuelController::class, 'show'])->name('duels.show');
         Route::get('/duels/{duel}/result', [DuelController::class, 'result'])->name('duels.result');
@@ -78,6 +85,10 @@ Route::middleware('auth')->group(function () {
         Route::patch('questions/{question}/toggle-status', [QuestionController::class, 'toggleStatus'])->name('questions.toggle-status');
         Route::patch('questions/{question}/approve', [QuestionController::class, 'approve'])->name('questions.approve');
         Route::post('courses/{course}/generate', [CourseController::class, 'generate'])->name('courses.generate')->middleware('throttle:3,1');
+
+        Route::resource('rooms', AdminRoomController::class)->only(['index', 'create', 'store', 'show']);
+        Route::post('rooms/{room}/pair', [AdminRoomController::class, 'pair'])->name('rooms.pair');
+        Route::post('rooms/{room}/close', [AdminRoomController::class, 'close'])->name('rooms.close');
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

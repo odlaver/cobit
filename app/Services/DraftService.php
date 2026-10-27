@@ -24,24 +24,32 @@ class DraftService
 
     public function createDuel(Challenge $challenge): Duel
     {
-        $pool = $this->drawPool($challenge->course_ids);
+        return $this->startDuel(
+            (int) $challenge->challenger_id,
+            (int) $challenge->opponent_id,
+            $challenge->course_ids,
+            $challenge->roundCount(),
+            ['challenge_id' => $challenge->id],
+        );
+    }
 
-        return DB::transaction(function () use ($challenge, $pool) {
-            $first = (int) $challenge->challenger_id;
-            $second = (int) $challenge->opponent_id;
+    // Duel baru dari tantangan atau room
+    public function startDuel(int $first, int $second, ?array $courseIds, int $rounds, array $origin = []): Duel
+    {
+        $pool = $this->drawPool($courseIds);
 
+        return DB::transaction(function () use ($first, $second, $rounds, $origin, $pool) {
             if (random_int(0, 1) === 1) {
                 [$first, $second] = [$second, $first];
             }
 
-            $duel = Duel::create([
-                'challenge_id' => $challenge->id,
+            $duel = Duel::create($origin + [
                 'player1_id' => $first,
                 'player2_id' => $second,
                 'pool' => $pool->all(),
                 'status' => Duel::STATUS_DRAFTING,
                 'current_round' => 1,
-                'max_rounds' => $challenge->roundCount(),
+                'max_rounds' => $rounds,
                 'draft_step' => 0,
                 'turn_deadline' => now()->addSeconds(self::SECONDS),
             ]);

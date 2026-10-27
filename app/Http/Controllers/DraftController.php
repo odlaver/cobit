@@ -163,7 +163,7 @@ class DraftController extends Controller
                 'number' => (int) $previous->round_number,
                 'winner_id' => $previous->winner_id === null ? null : (int) $previous->winner_id,
             ] : null,
-            'is_room' => ! empty($duel->challenge?->course_ids),
+            'is_room' => ! empty($duel->settings()?->course_ids),
         ];
     }
 

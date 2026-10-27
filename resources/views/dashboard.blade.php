@@ -10,6 +10,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <x-button variant="secondary" :href="route('challenges.index')">Tantangan masuk</x-button>
+            <x-button variant="secondary" :href="route('rooms.index')">Gabung room</x-button>
             <x-button :href="route('challenges.opponents')">Cari lawan</x-button>
         </div>
     </div>

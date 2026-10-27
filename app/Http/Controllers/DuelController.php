@@ -93,8 +93,9 @@ class DuelController extends Controller
                 $rounds->where('winner_id', $opponent->id)->count(),
             ],
             'mastery' => $this->mastery($rounds, $user->id, $opponent->id),
-            'canRematch' => Route::has('challenges.store'),
-            'room' => $duel->challenge,
+            'canRematch' => Route::has('challenges.store') && $duel->room_id === null,
+            'room' => $duel->settings(),
+            'lobby' => $duel->room,
             'delta' => $delta,
             'tierChange' => $this->tierChange($duel, $fresh, $delta),
         ]);

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
-use App\Services\DraftService;
+use App\Models\Concerns\HasRoomSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Collection;
 
 class Challenge extends Model
 {
+    use HasRoomSettings;
+
     public const STATUS_PENDING = 'pending';
     public const STATUS_ACCEPTED = 'accepted';
     public const STATUS_DECLINED = 'declined';
@@ -67,34 +68,4 @@ class Challenge extends Model
             ->update(['status' => self::STATUS_EXPIRED, 'responded_at' => now()]);
     }
 
-    // Matkul room untuk banyak tantangan sekaligus
-    public static function roomCourses(iterable $challenges): Collection
-    {
-        $ids = collect($challenges)->pluck('course_ids')->flatten()->filter()->unique();
-
-        return $ids->isEmpty()
-            ? collect()
-            : Course::query()->whereIn('id', $ids)->get(['id', 'code', 'name'])->keyBy('id');
-    }
-
-    public function roundCount(): int
-    {
-        return $this->rounds ?: Duel::DEFAULT_ROUNDS;
-    }
-
-    // Ringkasan isi room
-    public function roomLabel(?Collection $courses = null): string
-    {
-        $rounds = $this->roundCount() === 1 ? '1 ronde' : 'Best of '.$this->roundCount();
-
-        if (empty($this->course_ids)) {
-            return DraftService::POOL_SIZE.' matkul acak · '.$rounds;
-        }
-
-        $courses ??= static::roomCourses([$this]);
-        $names = collect($this->course_ids)->map(fn ($id) => $courses->get($id)?->name)->filter()->values();
-        $extra = $names->count() > 2 ? ' +'.($names->count() - 2) : '';
-
-        return $names->take(2)->join(', ').$extra.' · '.$rounds;
-    }
 }

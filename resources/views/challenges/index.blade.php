@@ -23,6 +23,7 @@
                 <h1 class="text-2xl font-bold">Tantangan</h1>
                 <p class="mt-1 text-sm text-navy-600">Tantang lawan, terima atau tolak tantangan yang masuk.</p>
             </div>
+            <x-button variant="secondary" :href="route('rooms.index')">Gabung room</x-button>
             <x-button :href="route('challenges.opponents')">Cari lawan</x-button>
         </div>
 
